@@ -259,6 +259,11 @@
             line-height: 1.4;
         }
 
+        .database-status {
+            padding: 20px 15px;
+            text-align: center;
+        }
+
         .yt-header {
             padding: 12px 15px;
             color: var(--danger);
@@ -328,6 +333,30 @@
             color: #ccc;
             cursor: not-allowed;
             transform: none;
+        }
+
+        button.lottery-btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-size: 16px;
+            padding: 12px;
+        }
+
+        button.lottery-btn[aria-pressed="true"] {
+            background: var(--primary);
+            color: var(--btn-text);
+        }
+
+        #lotteryFeedback {
+            text-align: center;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        #lotteryTicket {
+            color: var(--primary);
+            font-weight: bold;
         }
 
         .birthday-notice {
@@ -483,6 +512,11 @@
 
         <div id="loadingMsg">Pobieranie dostępnej bazy... ⏳</div>
 
+        <div id="lotteryFeedback" class="hide-in-search" aria-live="polite" hidden>
+            <div id="lotteryStatus"></div>
+            <div id="lotteryTicket"></div>
+        </div>
+
         <div id="successMsg">
             <strong style="font-size: 22px;" id="txtSuccessTitle">✅ Zamówienie wysłane!</strong><br>
             <span style="font-size:15px; color: #4CAF50;" id="txtSuccessSub">Zaraz przygotujemy Twój utwór.</span>
@@ -513,7 +547,7 @@
 
             <div class="input-group hide-in-search">
                 <label for="imie" id="lblImie">Twoje lub Wasze imiona (Wymagane)</label>
-                <input type="text" id="imie" placeholder="Wpisz imię..." autocomplete="off">
+                <input type="text" id="imie" placeholder="Wpisz imię..." autocomplete="off" maxlength="20">
             </div>
 
             <div class="input-group hide-in-search">
@@ -521,12 +555,7 @@
                 <input type="text" id="narodowosc" placeholder="Np. Polska, UK, Spain..." autocomplete="off">
             </div>
 
-            <div class="input-group hide-in-search">
-                <label for="kod" id="lblKod">Kod Fast Pass / VIP (Opcjonalnie)</label>
-                <input type="text" id="kod" placeholder="Wpisz 6-znakowy kod" maxlength="6"
-                    style="text-transform: uppercase;" autocomplete="off">
-            </div>
-
+            <button id="lotteryToggle" type="button" class="action-btn lottery-btn hide-in-search" aria-pressed="false" hidden>Weź udział w loterii</button>
             <button id="submitBtn" class="action-btn hide-in-search" disabled>Wybierz utwór z bazy 🛑</button>
 
             <div id="birthdayNoticeText" class="birthday-notice hide-in-search"></div>
@@ -566,8 +595,39 @@
         });
 
         const dict = {
-            pl: { schedule: "Czwartek (20.00-1.00)<br>Piątek (21.00-2.00)<br>Niedziela (21.00-2.00)", loading: "Pobieranie dostępnej bazy... ⏳", loadingErr: "❌ Brak połączenia z bazą. Wpisz tytuł ręcznie.", successTitle: "✅ Zamówienie wysłane!", successSub: "Zaraz przygotujemy Twój utwór.", lblSzukaj: "Tytuł Piosenki (Wymagane)", plcSzukaj: "Zacznij wpisywać...", ytHelperTitle: "Pobierz link z YouTube", noResults: "⚠️ Brak wyników. Sprawdź literówki!<br><br>Jeśli utworu nie ma w bazie wpisz dokładnie tytuł i wykonawcę, kliknij przycisk <b>YT 🔗</b> obok, a po chwili dostaniesz listę klipów z YouTube do wyboru", dbWarning: "Wklej link do wersji Karaoke z YouTube poniżej:", lblYtLink: "Link do YouTube", plcYtLink: "Wklej link do wideo...", lblImie: "Twoje lub Wasze imiona (Wymagane)", plcImie: "Wpisz imię...", lblNarodowosc: "Narodowość (Opcjonalnie)", plcNarodowosc: "Np. Polska, UK, Spain...", lblKod: "Kod Fast Pass / VIP (Opcjonalnie)", plcKod: "Wpisz 6-znakowy kod", btnDefault: "Wybierz utwór z bazy 🛑", btnMissingTitle: "Wpisz tytuł utworu 🛑", btnMissingLink: "Wybierz z listy lub użyj YT 🔗 🛑", btnMissingName: "Wpisz swoje imię 🛑", btnReady: "Wyślij Zamówienie 🚀", btnSending: "Wysyłanie... ⏳", btnErr: "❌ Błąd, spróbuj ponownie", sumPerformer: "🎤 Wykonawca:", sumSong: "🎵 Utwór:", sumYt: "🔗 <i>Z własnego linku YT</i>", sumCode: "🎟️ <i>Kod VIP:</i>", redirect: "Powrót do formularza za: {s}s", birthdayNotice: "Jeżeli Wasza koleżanka, kolega mają urodziny i chcecie im zaśpiewać 100 lat przyjdźcie i powiedzcie nam to, a zrobimy to razem. 🎉", extraInfo: "<b>INFORMACJA</b> (dotyczy niedzielnego karaoke):<br><br>Drodzy przyjaciele!<br>Do 23:30 możecie śpiewać piosenki popularne tylko w Waszym kraju.<br>Po 23:30 przełączamy się na anglojęzyczne największe hity 🎤<br>Wpisujcie swoje piosenki, które połączą wszystkich<br>i zmienią Klub INDEKS w jedną wielką imprezę!", dismissHelper: "Kliknij obok, aby wrócić ☝️", ytError: "Wystąpił błąd podczas szukania na YT. Sprawdź klucz API.", ytSelectHeader: "Wybierz wersję z YouTube:" },
-            en: { schedule: "Thursday (20.00-1.00)<br>Friday (21.00-2.00)<br>Sunday (21.00-2.00)", loading: "Loading available database... ⏳", loadingErr: "❌ Database connection error. Enter title manually.", successTitle: "✅ Order sent!", successSub: "We will prepare your song shortly.", lblSzukaj: "Song Title (Required)", plcSzukaj: "Start typing...", ytHelperTitle: "Get YouTube link", noResults: "⚠️ No results. Please check for typos!<br><br>If the song is missing, type the exact title and artist, click the <b>YT 🔗</b> button next to it, and shortly you will get a list of YouTube clips to choose from.", dbWarning: "Paste the YouTube Karaoke link below:", lblYtLink: "YouTube Link", plcYtLink: "Paste the video link...", lblImie: "Your name(s) (Required)", plcImie: "Enter name...", lblNarodowosc: "Nationality (Required)", plcNarodowosc: "E.g. Poland, UK, Spain...", lblKod: "Fast Pass / VIP Code (Optional)", plcKod: "Enter 6-character code", btnDefault: "Choose a song from the database 🛑", btnMissingTitle: "Enter the song title 🛑", btnMissingLink: "Choose from list or use YT 🔗 🛑", btnMissingName: "Enter your name 🛑", btnReady: "Send Order 🚀", btnSending: "Sending... ⏳", btnErr: "❌ Error, try again", sumPerformer: "🎤 Performer:", sumSong: "🎵 Song:", sumYt: "🔗 <i>From custom YT link</i>", sumCode: "🎟️ <i>VIP Code:</i>", redirect: "Returning to form in: {s}s", birthdayNotice: "If your friend is having a birthday and you want to sing Happy Birthday to them, come and tell us, and we'll do it together. 🎉", extraInfo: "<b>INFORMATION</b> (applies to Sunday karaoke events):<br><br>Dear friends!<br>Until 11.30 PM, you can sing songs popular only in your country.<br>After 11.30 PM, we switch to English-language best hits 🎤<br>Write down your songs that will bring everyone together<br>and turn INDEKS Club into one big party!", dismissHelper: "Click outside to return ☝️", ytError: "Error while searching YT. Check API key.", ytSelectHeader: "Select YouTube version:" }
+            pl: { schedule: "Czwartek (20.00-1.00)<br>Piątek (21.00-2.00)<br>Niedziela (21.00-2.00)", loading: "Pobieranie dostępnej bazy... ⏳", loadingErr: "❌ Brak połączenia z bazą. Wpisz tytuł ręcznie.", successTitle: "✅ Zamówienie wysłane!", successSub: "Zaraz przygotujemy Twój utwór.", lblSzukaj: "Tytuł Piosenki (Wymagane)", plcSzukaj: "Zacznij wpisywać...", ytHelperTitle: "Pobierz link z YouTube", noResults: "⚠️ Nie znaleziono utworu w bazie.<br><br>Wpisz tytuł i wykonawcę, a następnie kliknij <b>YT 🔗</b>, aby wybrać wersję z YouTube.", dbWarning: "Wklej link do wersji Karaoke z YouTube poniżej:", lblYtLink: "Link do YouTube", plcYtLink: "Wklej link do wideo...", lblImie: "Twoje lub Wasze imiona (Wymagane)", plcImie: "Wpisz imię...", lblNarodowosc: "Narodowość (Opcjonalnie)", plcNarodowosc: "Np. Polska, UK, Spain...", btnDefault: "Wybierz utwór z bazy 🛑", btnMissingTitle: "Wpisz tytuł utworu 🛑", btnMissingLink: "Wybierz z listy lub użyj YT 🔗 🛑", btnMissingName: "Wpisz swoje imię 🛑", btnReady: "Wyślij Zamówienie 🚀", btnSending: "Wysyłanie... ⏳", btnErr: "❌ Błąd, spróbuj ponownie", sumPerformer: "🎤 Wykonawca:", sumSong: "🎵 Utwór:", sumYt: "🔗 <i>Z własnego linku YT</i>", redirect: "Powrót do formularza za: {s}s", birthdayNotice: "Jeżeli Wasza koleżanka, kolega mają urodziny i chcecie im zaśpiewać 100 lat przyjdźcie i powiedzcie nam to, a zrobimy to razem. 🎉", extraInfo: "<b>INFORMACJA</b> (dotyczy niedzielnego karaoke):<br><br>Drodzy przyjaciele!<br>Do 23:30 możecie śpiewać piosenki popularne tylko w Waszym kraju.<br>Po 23:30 przełączamy się na anglojęzyczne największe hity 🎤<br>Wpisujcie swoje piosenki, które połączą wszystkich<br>i zmienią Klub INDEKS w jedną wielką imprezę!", dismissHelper: "Kliknij obok, aby wrócić ☝️", ytError: "Wystąpił błąd podczas szukania na YT. Sprawdź klucz API.", ytNoResults: "Nie znaleziono wyników w YouTube.", ytSelectHeader: "Wybierz wersję z YouTube:" },
+            en: { schedule: "Thursday (20.00-1.00)<br>Friday (21.00-2.00)<br>Sunday (21.00-2.00)", loading: "Loading available database... ⏳", loadingErr: "❌ Database connection error. Enter title manually.", successTitle: "✅ Order sent!", successSub: "We will prepare your song shortly.", lblSzukaj: "Song Title (Required)", plcSzukaj: "Start typing...", ytHelperTitle: "Get YouTube link", noResults: "⚠️ No song found in the database.<br><br>Enter the title and artist, then click <b>YT 🔗</b> to choose a YouTube version.", dbWarning: "Paste the YouTube Karaoke link below:", lblYtLink: "YouTube Link", plcYtLink: "Paste the video link...", lblImie: "Your name(s) (Required)", plcImie: "Enter name...", lblNarodowosc: "Nationality (Required)", plcNarodowosc: "E.g. Poland, UK, Spain...", btnDefault: "Choose a song from the database 🛑", btnMissingTitle: "Enter the song title 🛑", btnMissingLink: "Choose from list or use YT 🔗 🛑", btnMissingName: "Enter your name 🛑", btnReady: "Send Order 🚀", btnSending: "Sending... ⏳", btnErr: "❌ Error, try again", sumPerformer: "🎤 Performer:", sumSong: "🎵 Song:", sumYt: "🔗 <i>From custom YT link</i>", redirect: "Returning to form in: {s}s", birthdayNotice: "If your friend is having a birthday and you want to sing Happy Birthday to them, come and tell us, and we'll do it together. 🎉", extraInfo: "<b>INFORMATION</b> (applies to Sunday karaoke events):<br><br>Dear friends!<br>Until 11.30 PM, you can sing songs popular only in your country.<br>After 11.30 PM, we switch to English-language best hits 🎤<br>Write down your songs that will bring everyone together<br>and turn INDEKS Club into one big party!", dismissHelper: "Click outside to return ☝️", ytError: "Error while searching YT. Check API key.", ytNoResults: "No results found on YouTube.", ytSelectHeader: "Select YouTube version:" }
+        };
+
+        const lotteryDict = {
+            pl: {
+                join: 'Weź udział w loterii', selected: '✓ Udział w loterii zaznaczony',
+                selectedClosed: 'Zapisy zamknięte — kliknij, aby anulować udział',
+                selectedUnavailable: 'Nie można sprawdzić zapisów — kliknij, aby anulować udział',
+                pending: 'Zapisywanie do loterii...', success: '✅ Zapisano do loterii!',
+                pendingSlow: 'Brak potwierdzenia zapisu do loterii. Zgłoszenie może być nadal przetwarzane.',
+                ticket: 'Twój kod loterii: {code}. Zapisz go — będzie potrzebny po wygranej.',
+                closed: '❌ Nie zapisano do loterii: zapisy są zamknięte.',
+                connection: '❌ Nie zapisano do loterii: błąd połączenia lub zapisu. Spróbuj ponownie.',
+                permission: '❌ Nie zapisano do loterii: brak uprawnień do odczytu lub zapisu.',
+                duplicateDevice: '❌ Nie zapisano do loterii: z tego telefonu wysłano już zgłoszenie!',
+                duplicateName: '❌ Nie zapisano do loterii: to imię jest już na liście. Dodaj np. pierwszą literę nazwiska.',
+                nameLength: '❌ Nie zapisano do loterii: imię musi mieć od 1 do 20 znaków.'
+            },
+            en: {
+                join: 'Enter the lottery', selected: '✓ Lottery entry selected',
+                selectedClosed: 'Registration closed — click to cancel entry',
+                selectedUnavailable: 'Cannot check registration — click to cancel entry',
+                pending: 'Entering the lottery...', success: '✅ Lottery entry submitted!',
+                pendingSlow: 'Lottery entry not yet confirmed. It may still be processing.',
+                ticket: 'Your lottery code: {code}. Save it — you will need it if you win.',
+                closed: '❌ Lottery entry failed: registration is closed.',
+                connection: '❌ Lottery entry failed: connection or save error. Please try again.',
+                permission: '❌ Lottery entry failed: permission to read or write was denied.',
+                duplicateDevice: '❌ Lottery entry failed: an entry has already been sent from this device!',
+                duplicateName: '❌ Lottery entry failed: this name is already on the list. Add e.g. the first letter of your last name.',
+                nameLength: '❌ Lottery entry failed: the name must contain 1 to 20 characters.'
+            }
         };
 
         let curLang = 'pl';
@@ -593,21 +653,26 @@
             document.getElementById('imie').placeholder = d.plcImie;
             document.getElementById('lblNarodowosc').textContent = d.lblNarodowosc;
             document.getElementById('narodowosc').placeholder = d.plcNarodowosc;
-            document.getElementById('lblKod').textContent = d.lblKod;
-            document.getElementById('kod').placeholder = d.plcKod;
             document.getElementById('birthdayNoticeText').innerHTML = d.birthdayNotice;
             document.getElementById('extraInfoText').innerHTML = d.extraInfo;
             document.getElementById('searchDismissHelper').textContent = d.dismissHelper;
 
             if (suggestionsBox.querySelector('.no-results')) { suggestionsBox.querySelector('.no-results').innerHTML = d.noResults; }
+            if (suggestionsBox.querySelector('.database-status')) {
+                suggestionsBox.querySelector('.database-status').textContent = bazaStatus === 'loading' ? d.loading : d.loadingErr;
+            }
             if (suggestionsBox.querySelector('.yt-header')) { suggestionsBox.querySelector('.yt-header').innerHTML = d.ytSelectHeader; }
+            if (bazaStatus === 'error') loadingMsg.textContent = d.loadingErr;
+            renderLottery();
             checkInputs();
         }
 
         let baza = [];
+        let bazaStatus = 'loading';
         let isSelectedFromDb = false;
         let isFocusing = false;
         let isSending = false;
+        let searchGeneration = 0;
 
         function getDeviceId() {
             let deviceId = localStorage.getItem('karaoke_device_id');
@@ -627,13 +692,113 @@
 
         const imieInput = document.getElementById('imie');
         const narodowoscInput = document.getElementById('narodowosc');
-        const kodInput = document.getElementById('kod');
         const suggestionsBox = document.getElementById('suggestions');
         const submitBtn = document.getElementById('submitBtn');
         const loadingMsg = document.getElementById('loadingMsg');
         const successMsg = document.getElementById('successMsg');
         const successSummary = document.getElementById('successSummary');
         const redirectTimer = document.getElementById('redirectTimer');
+        const lotteryToggle = document.getElementById('lotteryToggle');
+        const lotteryFeedback = document.getElementById('lotteryFeedback');
+        const lotteryStatus = document.getElementById('lotteryStatus');
+        const lotteryTicket = document.getElementById('lotteryTicket');
+
+        let lotteryActive = null;
+        let lotterySelected = false;
+        let lotteryPending = false;
+        let lotteryStatusKey = null;
+        let lotteryTicketCode = null;
+
+        function renderLottery() {
+            const text = lotteryDict[curLang];
+            lotteryToggle.hidden = lotteryActive !== true && !lotterySelected;
+            lotteryToggle.disabled = isSending || lotteryPending;
+            lotteryToggle.setAttribute('aria-pressed', String(lotterySelected));
+            lotteryToggle.textContent = !lotterySelected ? text.join
+                : lotteryActive === false ? text.selectedClosed
+                : lotteryActive === null ? text.selectedUnavailable : text.selected;
+            lotteryFeedback.hidden = !lotteryStatusKey && !lotteryTicketCode;
+            lotteryStatus.textContent = lotteryStatusKey ? text[lotteryStatusKey] : '';
+            lotteryTicket.textContent = lotteryTicketCode ? text.ticket.replace('{code}', lotteryTicketCode) : '';
+        }
+
+        lotteryToggle.addEventListener('click', () => {
+            lotterySelected = !lotterySelected;
+            renderLottery();
+        });
+
+        db.ref('loteria/isActive').on('value', snapshot => {
+            lotteryActive = snapshot.val() !== false;
+            renderLottery();
+        }, error => {
+            lotteryActive = null;
+            console.error('Nie można odczytać statusu loterii:', error);
+            renderLottery();
+        });
+
+        async function registerLottery(name) {
+            lotteryPending = true;
+            lotteryStatusKey = 'pending';
+            renderLottery();
+            const slowTimer = setTimeout(() => {
+                lotteryStatusKey = 'pendingSlow';
+                renderLottery();
+            }, 10000);
+            try {
+                if (!name || name.length > 20) {
+                    lotteryStatusKey = 'nameLength';
+                    return;
+                }
+                if (lotteryActive === false) {
+                    lotteryStatusKey = 'closed';
+                    return;
+                }
+                if (lotteryActive !== true) {
+                    lotteryStatusKey = 'connection';
+                    return;
+                }
+                let deviceId = localStorage.getItem('lottery_device_id');
+                if (!deviceId) {
+                    deviceId = 'dev_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('lottery_device_id', deviceId);
+                }
+                const activeRef = db.ref('loteria/isActive');
+                const active = await activeRef.once('value');
+                if (active.val() === false) {
+                    lotteryStatusKey = 'closed';
+                    return;
+                }
+                const entriesRef = db.ref('loteria/entries');
+                const snapshot = await entriesRef.orderByChild('timestamp')
+                    .startAt(Date.now() - 6 * 60 * 60 * 1000).once('value');
+                const entries = Object.values(snapshot.val() || {});
+                if (entries.some(entry => entry.deviceId === deviceId)) {
+                    lotteryStatusKey = 'duplicateDevice';
+                    return;
+                }
+                if (entries.some(entry => entry.name.toLowerCase() === name.toLowerCase())) {
+                    lotteryStatusKey = 'duplicateName';
+                    return;
+                }
+                if ((await activeRef.once('value')).val() === false) {
+                    lotteryStatusKey = 'closed';
+                    return;
+                }
+                const code = Math.floor(1000 + Math.random() * 9000).toString();
+                await entriesRef.push({
+                    name, deviceId, code, timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+                lotteryTicketCode = code;
+                lotteryStatusKey = 'success';
+            } catch (error) {
+                console.error('Błąd zapisu do loterii:', error);
+                lotteryStatusKey = error && /permission.denied/i.test(error.code || '') ? 'permission' : 'connection';
+            } finally {
+                clearTimeout(slowTimer);
+                lotteryPending = false;
+                renderLottery();
+            }
+        }
 
         // Pobieranie bazy z Firebase Realtime Database
         function loadBaza() {
@@ -642,12 +807,16 @@
                 if (data) {
                     baza = Array.isArray(data) ? data : Object.values(data);
                 }
+                bazaStatus = 'ready';
                 loadingMsg.style.display = 'none';
+                if (document.activeElement === szukajInput && szukajInput.value.trim()) szukajInput.dispatchEvent(new Event('input'));
                 checkInputs();
             }).catch((err) => {
                 console.error("Firebase Error: ", err);
-                loadingMsg.innerHTML = dict[curLang].loadingErr;
+                bazaStatus = 'error';
+                loadingMsg.textContent = dict[curLang].loadingErr;
                 loadingMsg.style.color = "var(--danger)";
+                if (document.activeElement === szukajInput && szukajInput.value.trim()) szukajInput.dispatchEvent(new Event('input'));
                 checkInputs();
             });
         }
@@ -655,6 +824,24 @@
 
         function normalizeText(str) {
             return str.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function hasOneTypo(target, word) {
+            if (word.length < 2) return false;
+            for (const part of target.split(' ')) {
+                for (let start = 0; start < part.length; start++) {
+                    let i = 0;
+                    while (i < word.length && part[start + i] === word[i]) i++;
+                    if (i === word.length) return true;
+                    const position = start + i;
+                    if (word.length > 2 && part.startsWith(word.slice(i + 1), position)) return true;
+                    if (position < part.length && part.startsWith(word.slice(i + 1), position + 1)) return true;
+                    if (position < part.length && part.startsWith(word.slice(i), position + 1)) return true;
+                    if (i + 1 < word.length && part[position] === word[i + 1] &&
+                        part[position + 1] === word[i] && part.startsWith(word.slice(i + 2), position + 2)) return true;
+                }
+            }
+            return false;
         }
 
         szukajInput.addEventListener('focus', () => {
@@ -675,6 +862,7 @@
         });
 
         szukajInput.addEventListener('input', () => {
+            searchGeneration++;
             isSelectedFromDb = false;
             const rawQuery = szukajInput.value;
             suggestionsBox.innerHTML = '';
@@ -687,10 +875,30 @@
                 return;
             }
 
-            const matches = baza.filter(s => {
-                const targetStr = normalizeText(s.title);
-                return queryWords.every(word => targetStr.includes(word));
-            }).slice(0, 15);
+            if (bazaStatus !== 'ready') {
+                const div = document.createElement('div');
+                div.className = 'database-status';
+                div.textContent = bazaStatus === 'loading' ? dict[curLang].loading : dict[curLang].loadingErr;
+                suggestionsBox.appendChild(div);
+                suggestionsBox.style.display = 'block';
+                searchYTHelper.style.display = 'none';
+                checkInputs();
+                return;
+            }
+
+            const exact = [];
+            const approximate = [];
+            for (const song of baza) {
+                const targetStr = normalizeText(song.title);
+                const missing = queryWords.filter(word => !targetStr.includes(word));
+                if (missing.length === 0) {
+                    exact.push(song);
+                    if (exact.length === 15) break;
+                } else if (approximate.length < 15 && missing.length === 1 && hasOneTypo(targetStr, missing[0])) {
+                    approximate.push(song);
+                }
+            }
+            const matches = exact.concat(approximate).slice(0, 15);
 
             if (matches.length > 0) {
                 suggestionsBox.style.display = 'block';
@@ -755,6 +963,7 @@
         searchYTHelper.addEventListener('click', async () => {
             const query = szukajInput.value.trim();
             if (!query) return;
+            const generation = searchGeneration;
 
             const originalText = searchYTHelper.innerHTML;
             searchYTHelper.innerHTML = '⏳...';
@@ -763,7 +972,9 @@
             try {
                 const ytApiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&q=${encodeURIComponent(query + ' karaoke')}&type=video&key=${YOUTUBE_API_KEY}`;
                 const response = await fetch(ytApiUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
+                if (generation !== searchGeneration || isSelectedFromDb || !document.body.classList.contains('search-focus-mode')) return;
 
                 if (data.items && data.items.length > 0) {
                     suggestionsBox.innerHTML = '';
@@ -800,11 +1011,11 @@
                     });
                     suggestionsBox.style.display = 'block';
                 } else {
-                    alert(dict[curLang].noResults);
+                    alert(dict[curLang].ytNoResults);
                 }
             } catch (error) {
                 console.error("Błąd YouTube API:", error);
-                alert(dict[curLang].ytError);
+                if (generation === searchGeneration && document.body.classList.contains('search-focus-mode')) alert(dict[curLang].ytError);
             } finally {
                 searchYTHelper.innerHTML = originalText;
                 searchYTHelper.disabled = false;
@@ -858,6 +1069,9 @@
         // Zapis do Firebase
         submitBtn.addEventListener('click', async (e) => {
             isSending = true;
+            const requestedLottery = lotterySelected;
+            const lotteryName = imieInput.value.trim();
+            renderLottery();
             if (document.activeElement) document.activeElement.blur();
 
             const d = dict[curLang];
@@ -866,7 +1080,6 @@
 
             let summaryHtml = `${d.sumPerformer} <b>${imieInput.value.trim()}</b><br>${d.sumSong} <b>${szukajInput.value.trim()}</b>`;
             if (ytLinkInput.value.trim()) summaryHtml += `<br>${d.sumYt}`;
-            if (kodInput.value.trim()) summaryHtml += `<br>${d.sumCode} ${kodInput.value.trim().toUpperCase()}</i>`;
             successSummary.innerHTML = summaryHtml;
 
             try {
@@ -875,13 +1088,16 @@
                     url: ytLinkInput.value.trim(),
                     imie: imieInput.value.trim(),
                     narodowosc: narodowoscInput.value.trim(),
-                    kod: kodInput.value.trim().toUpperCase(),
                     urodziny: false,
                     deviceId: currentDeviceId,
                     timestamp: firebase.database.ServerValue.TIMESTAMP,
                     zagrane: false
                 });
 
+                if (requestedLottery) {
+                    lotterySelected = false;
+                    registerLottery(lotteryName);
+                }
                 await new Promise(resolve => setTimeout(resolve, 500));
 
                 successMsg.style.display = 'block';
@@ -898,13 +1114,13 @@
                 setTimeout(() => {
                     clearInterval(countdown);
                     isSending = false;
+                    renderLottery();
                     successMsg.style.display = 'none';
                     document.getElementById('formContent').style.display = 'flex';
                     szukajInput.value = '';
                     ytLinkInput.value = '';
                     imieInput.value = '';
                     narodowoscInput.value = '';
-                    kodInput.value = '';
                     isSelectedFromDb = false;
 
                     // Ukrywamy elementy ręcznie na etapie resetowania
@@ -917,6 +1133,7 @@
 
             } catch (error) {
                 isSending = false;
+                renderLottery();
                 submitBtn.innerHTML = d.btnErr;
                 const oldBg = submitBtn.style.backgroundColor;
                 submitBtn.style.backgroundColor = "var(--danger)";
